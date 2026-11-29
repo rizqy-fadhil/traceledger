@@ -1,0 +1,672 @@
+/* Token desain diambil dari variabel Figma "Traceledger - ISIT I1 KELOMPOK 08" */
+:root {
+  --primary: #183d83;
+  --primary-wash: #e8eef8;
+  --ink: #1b2333;
+  --muted: #5a6475;
+  --edge: #747d8d;
+  --rule: #d9dee7;
+  --surface: #f5f7fa;
+  --paper: #ffffff;
+  --red: #a3261f;
+  --red-wash: #fbecea;
+  --on-primary-muted: #c5d0e6;
+  --sidebar-line: #2e5096;
+  --sidebar-active: #10306b;
+
+  --radius-0: 0;
+  --radius-1: 3px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-serif: "Libre Caslon Text", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- Tipografi ---------- */
+.wordmark {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--primary);
+  text-decoration: none;
+}
+.h1-mobile {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.h1 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.display {
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1;
+}
+.small {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.small-strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.micro {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.folio {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1;
+}
+.muted {
+  color: var(--muted);
+}
+.red {
+  color: var(--red);
+}
+.strong {
+  font-weight: 600;
+}
+.break {
+  word-break: break-all;
+}
+
+a,
+.link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ---------- Tombol ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-radius: var(--radius-1);
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--sidebar-active);
+}
+.btn-secondary {
+  background: var(--paper);
+  color: var(--primary);
+}
+.btn-secondary:hover {
+  background: var(--primary-wash);
+}
+.btn-danger {
+  background: var(--paper);
+  color: var(--red);
+  border-color: var(--red);
+}
+.btn-block {
+  display: flex;
+  width: 100%;
+}
+.btn-waiting {
+  background: var(--paper);
+  color: var(--muted);
+  border: 1px dashed var(--edge);
+  cursor: default;
+}
+.btn-waiting:hover {
+  background: var(--paper);
+}
+.btn:focus-visible,
+.link:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Kotak pemberitahuan ---------- */
+.notice {
+  padding: var(--s-4);
+  border: 1px solid var(--primary);
+  background: var(--primary-wash);
+  font-size: 14px;
+}
+.notice-danger {
+  border-color: var(--red);
+  background: var(--red-wash);
+}
+.notice-plain {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+.notice-title {
+  font-weight: 600;
+}
+
+/* ---------- Stempel ---------- */
+.stamp {
+  display: inline-block;
+  padding: 3px;
+  border: 1.5px solid var(--primary);
+  transform: rotate(-1.5deg);
+}
+.stamp > span {
+  display: block;
+  padding: 8px 12px;
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.stamp-red,
+.stamp-red > span {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* ---------- Daftar dan tabel definisi ---------- */
+.kv {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  row-gap: var(--s-1);
+}
+.kv dt {
+  color: var(--muted);
+}
+.kv dd {
+  margin: 0;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows > li,
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.rows-top > li:first-child {
+  border-top: 1px solid var(--rule);
+}
+.row-total {
+  font-weight: 600;
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double var(--ink) !important;
+}
+
+.rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+.rule-ink {
+  border-top-color: var(--ink);
+}
+
+/* ---------- Halaman publik (konsumen), mobile-first ---------- */
+.public {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+.public-header {
+  border-bottom: 2px solid var(--primary);
+}
+.public-header-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--s-4) var(--s-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.public-main {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--s-6) var(--s-5) var(--s-7);
+}
+.public-main.centered {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: var(--s-7);
+  padding-right: var(--s-7);
+}
+.public-footer {
+  border-top: 1px solid var(--rule);
+}
+.public-footer-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--s-4) var(--s-5) var(--s-6);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stack > * + * {
+  margin-top: var(--s-4);
+}
+.stack-sm > * + * {
+  margin-top: var(--s-2);
+}
+.stack-lg > * + * {
+  margin-top: var(--s-6);
+}
+
+/* Riwayat perjalanan (folio) */
+.folio-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+.folio-item {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  border-bottom: 1px solid var(--rule);
+}
+.folio-num {
+  padding: var(--s-4) 0 0 var(--s-1);
+  color: var(--ink);
+  border-right: 3px double var(--rule);
+}
+.folio-body {
+  padding: var(--s-4) 0 var(--s-4) var(--s-3);
+}
+.folio-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+/* Kerangka memuat */
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: var(--s-4);
+  padding: var(--s-4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.skeleton-block,
+.skeleton-line {
+  background: var(--rule);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.skeleton-block {
+  height: 26px;
+}
+.skeleton-line {
+  height: 12px;
+  margin-bottom: 8px;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.preview-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 14px;
+  overflow: hidden;
+}
+.preview-box img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.input {
+  height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-1);
+  background: var(--paper);
+  font-size: 15px;
+}
+.input-error {
+  border-color: var(--red);
+}
+
+/* ---------- Kerangka aplikasi pelaku (desktop) ---------- */
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(280px, 466px) 1fr;
+  background: var(--surface);
+}
+.brand-panel {
+  background: var(--primary);
+  color: var(--paper);
+  padding: var(--s-8);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.brand-panel .wordmark {
+  color: var(--paper);
+}
+.brand-sub {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-primary-muted);
+}
+.brand-foot {
+  border-top: 1px solid var(--sidebar-line);
+  padding-top: var(--s-4);
+}
+.brand-foot .mono {
+  color: var(--on-primary-muted);
+}
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-7);
+}
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-1);
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-bottom: 1px solid var(--rule);
+}
+.panel-body {
+  padding: var(--s-5);
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.steps .folio {
+  color: var(--primary);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-1);
+  font-size: 14px;
+  background: var(--paper);
+  white-space: nowrap;
+}
+.badge-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.badge-role {
+  height: 20px;
+  border-color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  background: var(--surface);
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--primary);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-6) var(--s-3) var(--s-4);
+}
+.sidebar .wordmark {
+  color: var(--paper);
+  padding: 0 var(--s-3);
+}
+.sidebar .brand-sub {
+  padding: 0 var(--s-3);
+}
+.sidebar-sep {
+  border-top: 1px solid var(--sidebar-line);
+  margin: var(--s-5) 0 var(--s-4);
+}
+.nav-group {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-primary-muted);
+  padding: var(--s-3) var(--s-3) var(--s-2);
+}
+.nav-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px var(--s-3);
+  border-radius: var(--radius-1);
+  color: var(--on-primary-muted);
+  font-weight: 400;
+  text-decoration: none;
+}
+.nav-link:hover {
+  color: var(--paper);
+}
+.nav-link.active {
+  background: var(--sidebar-active);
+  color: var(--paper);
+  font-weight: 600;
+}
+.sidebar-spacer {
+  flex: 1;
+}
+.sidebar-who {
+  border-top: 1px solid var(--sidebar-line);
+  padding: var(--s-4) var(--s-3) 0;
+}
+.sidebar-who .micro,
+.sidebar-who .mono {
+  color: var(--on-primary-muted);
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-4);
+  height: 56px;
+  padding: 0 var(--s-8) 0 var(--s-7);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.crumbs {
+  font-size: 14px;
+  color: var(--muted);
+}
+.crumbs strong {
+  color: var(--ink);
+}
+.crumbs .sep {
+  margin: 0 var(--s-2);
+}
+.topbar-badges {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+.content {
+  padding: var(--s-7) var(--s-8) var(--s-8) var(--s-7);
+}
+.page-head {
+  margin-bottom: var(--s-6);
+}
+.page-head p {
+  margin-top: var(--s-1);
+}
+.grid-main-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--s-6);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+  .brand-panel {
+    padding: var(--s-6) var(--s-5);
+    gap: var(--s-6);
+  }
+  .auth-main {
+    padding: var(--s-5);
+  }
+  .app {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
+    height: auto;
+  }
+  .sidebar-spacer {
+    display: none;
+  }
+  .topbar {
+    padding: 0 var(--s-5);
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+  }
+  .content {
+    padding: var(--s-5);
+  }
+  .grid-main-side {
+    grid-template-columns: 1fr;
+  }
+}

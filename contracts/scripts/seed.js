@@ -9,8 +9,12 @@ const path = require("path");
 const hre = require("hardhat");
 
 const Role = { Producer: 2, Processor: 3, Distributor: 4, Retailer: 5 };
-// CID contoh, bukan berkas sungguhan di IPFS
-const SAMPLE_CIDS = ["bafybeih4examplefotopanen00000000000000000000000000000000", "bafybeic7examplesertifikat000000000000000000000000000000"];
+// CID contoh (bukan berkas sungguhan). Format "<cid>/<nama-berkas>" sama dengan hasil unggahan
+// yang dibungkus folder, sehingga nama berkas ikut tercatat.
+const SAMPLE_CIDS = [
+  "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/foto-panen.jpg",
+  "bafybeibkf7r4x2kvkxpzq7mfhs3nhjpkumpo7jxzm2wq3ynhehbxlttpqy/sertifikat.pdf",
+];
 
 async function main() {
   if (hre.network.name === "amoy") throw new Error("Seed hanya untuk jaringan lokal.");
