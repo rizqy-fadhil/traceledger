@@ -12,6 +12,9 @@ import Placeholder from "./pages/app/Placeholder.jsx";
 import MyAccount from "./pages/app/MyAccount.jsx";
 import Transfers from "./pages/app/Transfers.jsx";
 import ProposeTransfer from "./pages/app/ProposeTransfer.jsx";
+import Overview from "./pages/app/Overview.jsx";
+import OwnedBatches from "./pages/app/OwnedBatches.jsx";
+import History from "./pages/app/History.jsx";
 
 export default function App() {
   return (
@@ -32,6 +35,9 @@ export default function App() {
         <Route path="akun" element={<MyAccount />} />
         <Route path="serah-terima" element={<Transfers />} />
         <Route path="serah-terima/ajukan" element={<ProposeTransfer />} />
+        <Route path="ringkasan" element={<Overview />} />
+        <Route path="batch-dimiliki" element={<OwnedBatches />} />
+        <Route path="riwayat" element={<History />} />
         {roleRoutes.map((r) => (
           <Route key={r.path} path={r.path} element={<Placeholder />} />
         ))}

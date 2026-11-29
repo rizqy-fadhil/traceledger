@@ -1,6 +1,6 @@
 import { Contract, JsonRpcProvider } from "ethers";
 import abi from "../contracts/TraceLedger.abi.json";
-import { CONTRACT_ADDRESS, NETWORK } from "../config.js";
+import { CONTRACT_ADDRESS, DEPLOY_BLOCK, NETWORK } from "../config.js";
 import { Role } from "./roles.js";
 
 let readProvider;
@@ -22,6 +22,25 @@ export function getWriteContract(signer) {
 }
 
 export class ConfigError extends Error {}
+
+// ---------------------------------------------------------------------------
+// Jam rantai: "lewat batas" dinilai kontrak dengan waktu blok, bukan jam komputer pengguna
+// ---------------------------------------------------------------------------
+
+let lastBlockTime = 0;
+let syncedAt = 0;
+
+function syncChainClock(blockTimestamp) {
+  lastBlockTime = blockTimestamp;
+  syncedAt = Date.now();
+}
+
+/** Perkiraan waktu blok berikutnya (detik). Sama dengan jam komputer kecuali waktu jaringan lebih maju. */
+export function chainNow() {
+  const wall = Date.now() / 1000;
+  if (!syncedAt) return wall;
+  return Math.max(wall, lastBlockTime + (Date.now() - syncedAt) / 1000);
+}
 
 // ---------------------------------------------------------------------------
 // Konversi hasil ethers (Result + BigInt) ke objek biasa
@@ -119,11 +138,13 @@ export async function loadProductRecord(id) {
  */
 export async function loadLedger() {
   const c = getReadContract();
-  const [addresses, count, deadlineDays] = await Promise.all([
+  const [addresses, count, deadlineDays, latest] = await Promise.all([
     c.getActors(),
     c.productCount(),
     c.transferDeadlineDays(),
+    readProvider.getBlock("latest"),
   ]);
+  syncChainClock(Number(latest.timestamp));
   const actorList = await Promise.all(addresses.map(loadActor));
   const ids = Array.from({ length: Number(count) }, (_, i) => i + 1);
   const products = await Promise.all(
@@ -170,4 +191,82 @@ export async function loadStepTransactions(productId, steps) {
       return logs[0]?.transactionHash ?? null;
     })
   );
+}
+
+// ---------------------------------------------------------------------------
+// Aktivitas pelaku dari event (dipakai Ringkasan dan Riwayat)
+// ---------------------------------------------------------------------------
+
+/**
+ * queryFilter dengan pemecahan rentang otomatis: RPC publik (misalnya Polygon Amoy)
+ * menolak eth_getLogs untuk rentang blok yang terlalu besar.
+ */
+async function queryLogs(contract, filter, fromBlock, toBlock) {
+  try {
+    return await contract.queryFilter(filter, fromBlock, toBlock);
+  } catch (error) {
+    if (toBlock <= fromBlock) throw error;
+    const mid = Math.floor((fromBlock + toBlock) / 2);
+    const left = await queryLogs(contract, filter, fromBlock, mid);
+    const right = await queryLogs(contract, filter, mid + 1, toBlock);
+    return [...left, ...right];
+  }
+}
+
+const blockTimes = new Map();
+async function blockTimestamp(blockNumber) {
+  if (!blockTimes.has(blockNumber)) {
+    blockTimes.set(
+      blockNumber,
+      readProvider.getBlock(blockNumber).then((b) => Number(b.timestamp))
+    );
+  }
+  return blockTimes.get(blockNumber);
+}
+
+/**
+ * Semua kejadian serah terima yang melibatkan `account`, terbaru lebih dulu.
+ * kind: "initiated" | "accepted" | "rejected" | "cancelled"
+ * direction: "out" bila account pengirim, "in" bila account penerima.
+ */
+export async function loadActivity(account) {
+  const c = getReadContract();
+  const latest = await readProvider.getBlockNumber();
+  const from = DEPLOY_BLOCK;
+  const f = c.filters;
+  const queries = [
+    ["initiated", "out", f.TransferInitiated(null, account)],
+    ["initiated", "in", f.TransferInitiated(null, null, account)],
+    ["accepted", "out", f.TransferAccepted(null, account)],
+    ["accepted", "in", f.TransferAccepted(null, null, account)],
+    ["rejected", "out", f.TransferRejected(null, account)],
+    ["rejected", "in", f.TransferRejected(null, null, account)],
+    ["cancelled", "out", f.TransferCancelled(null, account)],
+    ["cancelled", "in", f.TransferCancelled(null, null, account)],
+  ];
+  const groups = await Promise.all(
+    queries.map(async ([kind, direction, filter]) => {
+      const logs = await queryLogs(c, filter, from, latest);
+      return logs.map((log) => ({
+        kind,
+        direction,
+        productId: Number(log.args.productId),
+        from: log.args.from,
+        to: log.args.to,
+        late: kind === "accepted" ? log.args.late : false,
+        note: kind === "initiated" ? log.args.note : kind === "rejected" ? log.args.reason : "",
+        blockNumber: log.blockNumber,
+        logIndex: log.index,
+        hash: log.transactionHash,
+      }));
+    })
+  );
+  // Pengiriman ke diri sendiri tidak mungkin (urutan tahap), jadi tidak ada duplikat in/out
+  const events = groups.flat();
+  await Promise.all(
+    events.map(async (e) => {
+      e.timestamp = await blockTimestamp(e.blockNumber);
+    })
+  );
+  return events.sort((a, b) => b.blockNumber - a.blockNumber || b.logIndex - a.logIndex);
 }

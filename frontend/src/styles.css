@@ -911,3 +911,47 @@ input:focus-visible {
   gap: var(--s-3);
   margin-top: var(--s-5);
 }
+
+.chip-done {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-wash);
+}
+.panel-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  border-top: 1px solid var(--rule);
+  font-size: 14px;
+  color: var(--muted);
+}
+.table-link {
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: none;
+}
+.table-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.activity-list li {
+  padding: var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.activity-list li:last-child {
+  border-bottom: 0;
+}
+.stack-side > * + * {
+  margin-top: var(--s-6);
+}
+.filter-bar-2 {
+  grid-template-columns: 220px 220px;
+}

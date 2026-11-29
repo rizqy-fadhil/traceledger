@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
+import { chainNow } from "../lib/contract.js";
 
 /** Sisa waktu sampai batas terima, dalam bentuk chip. */
-export function DeadlineChip({ deadline, now = Date.now() / 1000 }) {
+export function DeadlineChip({ deadline, now = chainNow() }) {
   const left = deadline - now;
   if (left <= 0) return <span className="chip chip-red">Lewat batas</span>;
   const days = Math.floor(left / 86400);
@@ -10,7 +11,7 @@ export function DeadlineChip({ deadline, now = Date.now() / 1000 }) {
   return <span className="chip chip-wait">{text}</span>;
 }
 
-export function isLate(deadline, now = Date.now() / 1000) {
+export function isLate(deadline, now = chainNow()) {
   return deadline - now <= 0;
 }
 
