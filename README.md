@@ -85,7 +85,9 @@ Aplikasi React di folder [`frontend/`](frontend/), dengan tampilan mengikuti pro
 | Bukti di blockchain | `/p/<id>/bukti` | 1 · A8 |
 | Periksa produk (ketik ID manual) | `/periksa` | |
 | Masuk dengan MetaMask | `/masuk` | 2 · F1–F4 |
-| Dasbor pelaku per peran | `/app/...` | 3–7 (sedang dikerjakan) |
+| Serah terima: tab Masuk (terima/tolak) dan Keluar | `/app/serah-terima` | 3 · E1, E2, E4, E5, K1, K2 |
+| Ajukan serah terima | `/app/serah-terima/ajukan` | 3 · E3, H4, K3 |
+| Halaman pelaku lainnya | `/app/...` | 3–7 (sedang dikerjakan) |
 
 Halaman konsumen hanya membaca data lewat RPC, jadi tidak butuh dompet. CID berkas dicatat sebagai
 `<cid>/<nama-berkas>` supaya nama berkas ikut tampil.
@@ -102,7 +104,8 @@ cd ../frontend && npm install && npm run dev
 
 `deploy:local` otomatis menyalin ABI ke `frontend/src/contracts/` dan menulis alamat kontrak ke `frontend/.env.local`.
 Buka http://localhost:5173/p/1 untuk batch yang sudah sampai di Toko, `/p/2` untuk batch yang masih menunggu
-Pengolah, dan `/masuk` untuk masuk sebagai pelaku. Setiap kali node di-restart, ulangi `deploy:local` dan `seed:local`.
+Pengolah, dan `/masuk` untuk masuk sebagai pelaku. Masuk sebagai Pengolah (akun #2) untuk mencoba terima/tolak TL-0002,
+melihat TL-0004 di tab Keluar, dan mengajukan TL-0005 ke Distributor. Setiap kali node di-restart, ulangi `deploy:local` dan `seed:local`.
 
 Untuk masuk di MetaMask: tambahkan jaringan `http://127.0.0.1:8545` (chain ID 31337), lalu impor private key akun
 Hardhat #0–#4 yang tercetak di terminal 1. Bila MetaMask menolak transaksi setelah node di-restart, buka
@@ -112,17 +115,18 @@ Settings → Advanced → Clear activity tab data.
 
 | Fungsi | Rata-rata gas |
 |---|---|
-| Deploy kontrak | 2.570.700 |
+| Deploy kontrak | 2.595.745 |
 | `createProduct` (2 CID) | 278.769 |
-| `acceptTransfer` | 160.345 |
+| `acceptTransfer` | 160.563 |
 | `registerActor` | 98.739 |
-| `initiateTransfer` | 85.570 |
-| `rejectTransfer` | 41.146 |
-| `cancelTransfer` | 34.841 |
+| `initiateTransfer` | 104.994 |
+| `rejectTransfer` | 42.189 |
+| `cancelTransfer` | 36.432 |
 | `revokeRole` | 28.696 |
 | `setTransferDeadline` | 28.083 |
 
-Angka diambil dari `npm run test:gas`. Biaya di Amoy dalam POL bergantung pada harga gas saat transaksi.
+Angka diambil dari `npm run test:gas`. `initiateTransfer` ikut mencatat nomor blok pengajuan supaya catatan pengirim
+bisa dibaca penerima tanpa memindai log, dan ini menambah sekitar 19 ribu gas. Biaya di Amoy dalam POL bergantung pada harga gas saat transaksi.
 
 ## Tim
 

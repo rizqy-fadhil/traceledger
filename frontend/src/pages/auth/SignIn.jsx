@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Notice } from "../../components/ui.jsx";
 import { useWallet } from "../../wallet/WalletContext.jsx";
 import { NETWORK, chainName } from "../../config.js";
@@ -9,10 +9,12 @@ import { shortAddress } from "../../lib/format.js";
 export default function SignIn() {
   const wallet = useWallet();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.startsWith("/app") ? location.state.from : "/app";
 
   useEffect(() => {
-    if (wallet.status === "ready") navigate("/app", { replace: true });
-  }, [wallet.status, navigate]);
+    if (wallet.status === "ready") navigate(from, { replace: true });
+  }, [wallet.status, navigate, from]);
 
   return (
     <div className="auth">

@@ -199,6 +199,8 @@ describe("TraceLedger", function () {
       const pt = await tl.getPendingTransfer(productId);
       expect(pt.to).to.equal(processor.address);
       expect(pt.deadline - pt.initiatedAt).to.equal(3n * BigInt(DAY));
+      const ev = await tl.queryFilter(tl.filters.TransferInitiated(productId), pt.initiatedBlock, pt.initiatedBlock);
+      expect(ev[0].args.note).to.equal("Kondisi baik");
     });
 
     it("[3.9] pengirim bukan pemilik mengajukan serah terima -> ditolak", async function () {

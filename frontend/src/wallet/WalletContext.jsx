@@ -41,7 +41,8 @@ function remembered() {
 }
 
 export function WalletProvider({ children }) {
-  const [state, setState] = useState({ status: "idle" });
+  // Bila sesi sebelumnya diingat, mulai dari "checking" agar halaman /app tidak sempat dialihkan ke /masuk
+  const [state, setState] = useState(() => (getEthereum() && remembered() ? { status: "checking" } : { status: "idle" }));
   const attemptRef = useRef(0);
 
   /** Cocokkan alamat dan jaringan dompet dengan daftar pelaku di kontrak. */
@@ -148,6 +149,22 @@ export function WalletProvider({ children }) {
     if (accounts?.length) await evaluate(accounts[0], ++attemptRef.current);
   }, [evaluate]);
 
+  /** Perbarui data pelaku (skor, status) tanpa mengubah status masuk, dipakai setelah transaksi. */
+  const reloadActor = useCallback(async () => {
+    const account = state.account;
+    if (!account) return;
+    try {
+      const actor = await loadActor(account);
+      setState((s) => {
+        if (s.account !== account) return s;
+        if (!actor.isActive) return { ...s, status: "revoked", actor };
+        return { ...s, actor };
+      });
+    } catch {
+      /* data lama tetap dipakai */
+    }
+  }, [state.account]);
+
   /** Signer MetaMask untuk transaksi tulis (dipakai halaman Skenario 3-7). */
   const getSigner = useCallback(async () => {
     const provider = new BrowserProvider(getEthereum());
@@ -191,8 +208,8 @@ export function WalletProvider({ children }) {
   }, [evaluate]);
 
   const value = useMemo(
-    () => ({ ...state, connect, cancel, disconnect, switchNetwork, refreshActor, getSigner }),
-    [state, connect, cancel, disconnect, switchNetwork, refreshActor, getSigner]
+    () => ({ ...state, connect, cancel, disconnect, switchNetwork, refreshActor, reloadActor, getSigner }),
+    [state, connect, cancel, disconnect, switchNetwork, refreshActor, reloadActor, getSigner]
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }
