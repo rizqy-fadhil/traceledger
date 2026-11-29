@@ -15,3 +15,20 @@ export const ROLE_LABEL = {
 export const TOTAL_STAGES = 4;
 
 export const roleLabel = (role) => ROLE_LABEL[Number(role)] ?? "Tidak dikenal";
+
+/** Peran penerima yang sah untuk tahap berikutnya (alur lurus). */
+export const NEXT_ROLE = {
+  [Role.Producer]: Role.Processor,
+  [Role.Processor]: Role.Distributor,
+  [Role.Distributor]: Role.Retailer,
+};
+
+export const PREV_ROLE = {
+  [Role.Processor]: Role.Producer,
+  [Role.Distributor]: Role.Processor,
+  [Role.Retailer]: Role.Distributor,
+};
+
+export function isValidTransition(from, to) {
+  return NEXT_ROLE[from] === to;
+}

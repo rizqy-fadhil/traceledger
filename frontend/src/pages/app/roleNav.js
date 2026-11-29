@@ -69,7 +69,8 @@ export function pageInfo(key) {
   return PAGES[key];
 }
 
-/** Semua path halaman pelaku selain "akun" (yang punya komponen sendiri). */
+/** Path halaman pelaku yang masih memakai Placeholder. */
+const IMPLEMENTED = ["akun", "serah-terima"];
 export const roleRoutes = Object.keys(PAGES)
-  .filter((k) => k !== "akun")
+  .filter((k) => !IMPLEMENTED.includes(k))
   .map((path) => ({ path }));

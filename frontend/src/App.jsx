@@ -10,6 +10,8 @@ import AppShell from "./pages/app/AppShell.jsx";
 import { roleRoutes } from "./pages/app/roleNav.js";
 import Placeholder from "./pages/app/Placeholder.jsx";
 import MyAccount from "./pages/app/MyAccount.jsx";
+import Transfers from "./pages/app/Transfers.jsx";
+import ProposeTransfer from "./pages/app/ProposeTransfer.jsx";
 
 export default function App() {
   return (
@@ -28,6 +30,8 @@ export default function App() {
       <Route path="/app" element={<AppShell />}>
         <Route index element={<Navigate to="ringkasan" replace />} />
         <Route path="akun" element={<MyAccount />} />
+        <Route path="serah-terima" element={<Transfers />} />
+        <Route path="serah-terima/ajukan" element={<ProposeTransfer />} />
         {roleRoutes.map((r) => (
           <Route key={r.path} path={r.path} element={<Placeholder />} />
         ))}

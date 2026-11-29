@@ -113,6 +113,50 @@ export async function loadProductRecord(id) {
   return { notFound: false, product, steps, actors, deadlineDays: Number(deadlineDays) };
 }
 
+/**
+ * Semua pelaku dan semua batch beserta pengajuan yang menunggu, untuk dasbor pelaku.
+ * Cukup untuk skala MVP (puluhan sampai ratusan batch); skala lebih besar sebaiknya memakai indeks event.
+ */
+export async function loadLedger() {
+  const c = getReadContract();
+  const [addresses, count, deadlineDays] = await Promise.all([
+    c.getActors(),
+    c.productCount(),
+    c.transferDeadlineDays(),
+  ]);
+  const actorList = await Promise.all(addresses.map(loadActor));
+  const ids = Array.from({ length: Number(count) }, (_, i) => i + 1);
+  const products = await Promise.all(
+    ids.map(async (id) => {
+      const [p, pt] = await Promise.all([c.getProduct(id), c.getPendingTransfer(id)]);
+      const product = toProduct(p);
+      product.pending =
+        product.status === 1
+          ? {
+              to: pt.to,
+              initiatedAt: Number(pt.initiatedAt),
+              deadline: Number(pt.deadline),
+              initiatedBlock: Number(pt.initiatedBlock),
+            }
+          : null;
+      return product;
+    })
+  );
+  return {
+    actors: Object.fromEntries(actorList.map((a) => [a.address, a])),
+    actorList,
+    products,
+    deadlineDays: Number(deadlineDays),
+  };
+}
+
+/** Catatan pengirim pada pengajuan yang sedang menunggu (disimpan di event, bukan di storage). */
+export async function loadTransferNote(productId, from, to, block) {
+  const c = getReadContract();
+  const logs = await c.queryFilter(c.filters.TransferInitiated(productId, from, to), block, block);
+  return logs.at(-1)?.args?.note ?? "";
+}
+
 /** Hash transaksi tiap tahap, dicari dari event pada blok yang sudah diketahui. */
 export async function loadStepTransactions(productId, steps) {
   const c = getReadContract();

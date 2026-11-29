@@ -57,6 +57,7 @@ contract TraceLedger {
         address to;
         uint64 initiatedAt;
         uint64 deadline; // batas waktu dicatat saat pengajuan, perubahan admin tidak berlaku surut
+        uint64 initiatedBlock; // untuk membaca catatan pengirim dari event TransferInitiated
     }
 
     struct TransferRecord {
@@ -296,7 +297,12 @@ contract TraceLedger {
         if (!isValidTransition(fromRole, toRole)) revert InvalidTransition(fromRole, toRole);
 
         uint64 deadline = uint64(block.timestamp) + uint64(transferDeadlineDays) * 1 days;
-        _pending[productId] = PendingTransfer({to: to, initiatedAt: uint64(block.timestamp), deadline: deadline});
+        _pending[productId] = PendingTransfer({
+            to: to,
+            initiatedAt: uint64(block.timestamp),
+            deadline: deadline,
+            initiatedBlock: uint64(block.number)
+        });
         p.status = Status.Pending;
 
         emit TransferInitiated(productId, msg.sender, to, deadline, note);

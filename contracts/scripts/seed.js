@@ -49,12 +49,25 @@ async function main() {
 
   // Batch 2: menunggu keputusan Pengolah
   await (await p.createProduct("Kopi Arabika Gayo, gabah kering", "Kebun Contoh 01, Aceh Tengah", 95, harvest, SAMPLE_CIDS)).wait();
-  await (await p.initiateTransfer(2, processor.address, "")).wait();
+  await (await p.initiateTransfer(2, processor.address, "Panen pagi, kadar air 12%")).wait();
   console.log("Batch 2: diajukan ke Pengolah, menunggu keputusan");
 
   // Batch 3: baru terdaftar, belum diajukan
   await (await p.createProduct("Kopi Arabika Gayo, gabah kering", "Kebun Contoh 01, Aceh Tengah", 120, harvest, SAMPLE_CIDS)).wait();
   console.log("Batch 3: terdaftar, belum diajukan");
+
+  // Batch 4: sudah di Pengolah, diajukan ke Distributor (tab Keluar Pengolah)
+  await (await p.createProduct("Kopi Arabika Gayo, gabah kering", "Kebun Contoh 01, Aceh Tengah", 100, harvest, SAMPLE_CIDS)).wait();
+  await (await p.initiateTransfer(4, processor.address, "")).wait();
+  await (await tl.connect(processor).acceptTransfer(4)).wait();
+  await (await tl.connect(processor).initiateTransfer(4, distributor.address, "Sudah disortir")).wait();
+  console.log("Batch 4: di Pengolah, diajukan ke Distributor");
+
+  // Batch 5: di Pengolah, belum diajukan (bisa dicoba di form Ajukan serah terima)
+  await (await p.createProduct("Kopi Arabika Gayo, gabah kering", "Kebun Contoh 01, Aceh Tengah", 110, harvest, SAMPLE_CIDS)).wait();
+  await (await p.initiateTransfer(5, processor.address, "")).wait();
+  await (await tl.connect(processor).acceptTransfer(5)).wait();
+  console.log("Batch 5: di Pengolah, belum diajukan");
 }
 
 main().catch((err) => {
