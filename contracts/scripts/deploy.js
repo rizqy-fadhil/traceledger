@@ -43,6 +43,25 @@ async function main() {
   fs.writeFileSync(path.join(dir, `${network}.json`), JSON.stringify(out, null, 2));
   console.log(`Disimpan ke deployments/${network}.json`);
 
+  // Bagikan ABI dan alamat ke frontend
+  const frontendDir = path.join(__dirname, "..", "..", "frontend");
+  if (fs.existsSync(frontendDir)) {
+    const abiDir = path.join(frontendDir, "src", "contracts");
+    fs.mkdirSync(abiDir, { recursive: true });
+    fs.writeFileSync(path.join(abiDir, "TraceLedger.abi.json"), JSON.stringify(artifact.abi, null, 2) + "\n");
+
+    // localhost -> .env.local (tidak di-commit); amoy -> .env.production (alamat kontrak publik, di-commit)
+    const envFile = network === "amoy" ? ".env.production" : ".env.local";
+    const env = [
+      `VITE_NETWORK=${network === "amoy" ? "amoy" : "localhost"}`,
+      `VITE_CONTRACT_ADDRESS=${address}`,
+      `VITE_DEPLOY_BLOCK=${receipt.blockNumber}`,
+      "",
+    ].join("\n");
+    fs.writeFileSync(path.join(frontendDir, envFile), env);
+    console.log(`ABI disalin ke frontend/src/contracts/, alamat ditulis ke frontend/${envFile}`);
+  }
+
   if (network === "amoy") {
     console.log("\nVerifikasi kode di block explorer (setelah beberapa blok):");
     console.log(`  npx hardhat verify --network amoy ${address} "${ADMIN_NAME}" ${DEADLINE_DAYS}`);

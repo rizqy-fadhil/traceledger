@@ -49,6 +49,7 @@ contract TraceLedger {
         address producer;
         address currentOwner;
         uint64 createdAt;
+        uint256 createdBlock; // untuk mencari transaksi pendaftaran di block explorer
         Status status;
     }
 
@@ -270,6 +271,7 @@ contract TraceLedger {
         p.producer = msg.sender;
         p.currentOwner = msg.sender;
         p.createdAt = uint64(block.timestamp);
+        p.createdBlock = block.number;
         p.status = Status.Owned;
 
         emit ProductCreated(productId, msg.sender, name, fileCids);

@@ -156,6 +156,9 @@ describe("TraceLedger", function () {
       expect(p.producer).to.equal(producer.address);
       expect(p.currentOwner).to.equal(producer.address);
       expect(p.status).to.equal(Status.Owned);
+      expect(p.createdBlock).to.be.greaterThan(0);
+      const created = await tl.queryFilter(tl.filters.ProductCreated(1), p.createdBlock, p.createdBlock);
+      expect(created).to.have.length(1);
       expect((await tl.getProduct(2)).id).to.equal(2);
     });
 
