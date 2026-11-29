@@ -69,3 +69,15 @@ export function formatBytes(bytes) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 }
+
+/** "30 Sep 2026" */
+export function formatDateShort(unixSeconds) {
+  const d = toDate(unixSeconds);
+  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** "15.20" */
+export function formatTime(unixSeconds) {
+  const d = toDate(unixSeconds);
+  return `${pad(d.getHours())}.${pad(d.getMinutes())}`;
+}

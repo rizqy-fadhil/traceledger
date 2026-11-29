@@ -87,9 +87,14 @@ Aplikasi React di folder [`frontend/`](frontend/), dengan tampilan mengikuti pro
 | Masuk dengan MetaMask | `/masuk` | 2 · F1–F4 |
 | Serah terima: tab Masuk (terima/tolak) dan Keluar | `/app/serah-terima` | 3 · E1, E2, E4, E5, K1, K2 |
 | Ajukan serah terima | `/app/serah-terima/ajukan` | 3 · E3, H4, K3 |
-| Halaman pelaku lainnya | `/app/...` | 3–7 (sedang dikerjakan) |
+| Ringkasan: perlu tindakan, batch dimiliki, skor, aktivitas terakhir | `/app/ringkasan` | 3 · G1 |
+| Batch dimiliki | `/app/batch-dimiliki` | 3 · E11 |
+| Riwayat serah terima (termasuk penolakan) | `/app/riwayat` | 3 · G2 |
+| Akun saya | `/app/akun` | 3 · G3 |
+| Halaman pelaku lainnya (Batch produk, Stok toko, Admin) | `/app/...` | 4, 5, 7 (sedang dikerjakan) |
 
-Halaman konsumen hanya membaca data lewat RPC, jadi tidak butuh dompet. CID berkas dicatat sebagai
+Halaman konsumen hanya membaca data lewat RPC, jadi tidak butuh dompet. Riwayat dan aktivitas pelaku dibaca dari
+event kontrak; bila RPC menolak rentang blok yang terlalu besar, pencarian dipecah otomatis. CID berkas dicatat sebagai
 `<cid>/<nama-berkas>` supaya nama berkas ikut tampil.
 
 ### Menjalankan bersama jaringan lokal
