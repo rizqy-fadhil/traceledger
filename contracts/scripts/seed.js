@@ -1,0 +1,59 @@
+// Isi kontrak di jaringan lokal dengan data contoh yang sama dengan prototipe Figma.
+// Jalankan setelah deploy:
+//   npx hardhat run scripts/seed.js --network localhost
+//
+// Akun Hardhat yang dipakai (impor private key-nya ke MetaMask untuk mencoba tiap peran):
+//   #0 Admin, #1 Produsen, #2 Pengolah, #3 Distributor, #4 Toko
+const fs = require("fs");
+const path = require("path");
+const hre = require("hardhat");
+
+const Role = { Producer: 2, Processor: 3, Distributor: 4, Retailer: 5 };
+// CID contoh, bukan berkas sungguhan di IPFS
+const SAMPLE_CIDS = ["bafybeih4examplefotopanen00000000000000000000000000000000", "bafybeic7examplesertifikat000000000000000000000000000000"];
+
+async function main() {
+  if (hre.network.name === "amoy") throw new Error("Seed hanya untuk jaringan lokal.");
+  const file = path.join(__dirname, "..", "deployments", `${hre.network.name}.json`);
+  const { address } = JSON.parse(fs.readFileSync(file, "utf8"));
+  const [admin, producer, processor, distributor, retailer] = await hre.ethers.getSigners();
+  const tl = await hre.ethers.getContractAt("TraceLedger", address, admin);
+
+  const actors = [
+    [producer, "Kebun Contoh 01", Role.Producer],
+    [processor, "Pengolahan Contoh", Role.Processor],
+    [distributor, "Distributor Contoh", Role.Distributor],
+    [retailer, "Toko Contoh", Role.Retailer],
+  ];
+  for (const [signer, name, role] of actors) {
+    await (await tl.registerActor(signer.address, name, role)).wait();
+    console.log(`Pelaku terdaftar: ${name} ${signer.address}`);
+  }
+
+  const harvest = Math.floor(new Date("2026-08-14").getTime() / 1000);
+  const p = tl.connect(producer);
+
+  // Batch 1: perjalanan lengkap sampai Toko
+  await (await p.createProduct("Kopi Arabika Gayo, gabah kering", "Kebun Contoh 01, Aceh Tengah", 100, harvest, SAMPLE_CIDS)).wait();
+  await (await p.initiateTransfer(1, processor.address, "Kondisi baik")).wait();
+  await (await tl.connect(processor).acceptTransfer(1)).wait();
+  await (await tl.connect(processor).initiateTransfer(1, distributor.address, "")).wait();
+  await (await tl.connect(distributor).acceptTransfer(1)).wait();
+  await (await tl.connect(distributor).initiateTransfer(1, retailer.address, "")).wait();
+  await (await tl.connect(retailer).acceptTransfer(1)).wait();
+  console.log("Batch 1: Produsen -> Pengolah -> Distributor -> Toko (selesai)");
+
+  // Batch 2: menunggu keputusan Pengolah
+  await (await p.createProduct("Kopi Arabika Gayo, gabah kering", "Kebun Contoh 01, Aceh Tengah", 95, harvest, SAMPLE_CIDS)).wait();
+  await (await p.initiateTransfer(2, processor.address, "")).wait();
+  console.log("Batch 2: diajukan ke Pengolah, menunggu keputusan");
+
+  // Batch 3: baru terdaftar, belum diajukan
+  await (await p.createProduct("Kopi Arabika Gayo, gabah kering", "Kebun Contoh 01, Aceh Tengah", 120, harvest, SAMPLE_CIDS)).wait();
+  console.log("Batch 3: terdaftar, belum diajukan");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

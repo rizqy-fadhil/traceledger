@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Rahasia: JANGAN di-commit
+.env
+.env.*
+!.env.example
+
+# Hardhat
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+contracts/coverage/
+contracts/coverage.json
+contracts/gasReporterOutput.json
+# hasil deploy lokal berubah tiap kali node di-restart; deploy Amoy tetap di-commit
+contracts/deployments/localhost.json
+contracts/deployments/hardhat.json
+
+# Frontend
+frontend/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
