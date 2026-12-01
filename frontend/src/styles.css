@@ -955,3 +955,67 @@ input:focus-visible {
 .filter-bar-2 {
   grid-template-columns: 220px 220px;
 }
+
+/* Pilihan peran berbentuk kartu radio */
+.radio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.radio-card {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-1);
+  background: var(--paper);
+  font-size: 15px;
+  cursor: pointer;
+}
+.radio-card:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+.radio-card input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.radio-card:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.table td.num,
+.table th.num {
+  text-align: right;
+}
+.input-num {
+  max-width: 240px;
+}
+.kv-table {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kv-table li {
+  display: grid;
+  grid-template-columns: 196px 1fr;
+  gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--rule);
+  font-size: 15px;
+}
+.kv-table li:last-child {
+  border-bottom: 0;
+}
+.kv-table .k {
+  color: var(--muted);
+  font-size: 14px;
+}

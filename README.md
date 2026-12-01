@@ -91,7 +91,10 @@ Aplikasi React di folder [`frontend/`](frontend/), dengan tampilan mengikuti pro
 | Batch dimiliki | `/app/batch-dimiliki` | 3 · E11 |
 | Riwayat serah terima (termasuk penolakan) | `/app/riwayat` | 3 · G2 |
 | Akun saya | `/app/akun` | 3 · G3 |
-| Halaman pelaku lainnya (Batch produk, Stok toko, Admin) | `/app/...` | 4, 5, 7 (sedang dikerjakan) |
+| Admin: daftar pelaku, tambah pelaku, cabut peran | `/app/pelaku` | 5 · E9, K5 |
+| Admin: batas waktu serah terima | `/app/batas-waktu` | 5 · E10 |
+| Admin: akun saya | `/app/akun` | 5 · I5 |
+| Halaman pelaku lainnya (Batch produk, Stok toko) | `/app/...` | 4, 7 (sedang dikerjakan) |
 
 Halaman konsumen hanya membaca data lewat RPC, jadi tidak butuh dompet. Riwayat dan aktivitas pelaku dibaca dari
 event kontrak; bila RPC menolak rentang blok yang terlalu besar, pencarian dipecah otomatis. CID berkas dicatat sebagai
@@ -110,7 +113,8 @@ cd ../frontend && npm install && npm run dev
 `deploy:local` otomatis menyalin ABI ke `frontend/src/contracts/` dan menulis alamat kontrak ke `frontend/.env.local`.
 Buka http://localhost:5173/p/1 untuk batch yang sudah sampai di Toko, `/p/2` untuk batch yang masih menunggu
 Pengolah, dan `/masuk` untuk masuk sebagai pelaku. Masuk sebagai Pengolah (akun #2) untuk mencoba terima/tolak TL-0002,
-melihat TL-0004 di tab Keluar, dan mengajukan TL-0005 ke Distributor. Setiap kali node di-restart, ulangi `deploy:local` dan `seed:local`.
+melihat TL-0004 di tab Keluar, dan mengajukan TL-0005 ke Distributor. Masuk sebagai Admin (akun #0) untuk
+mendaftarkan pelaku baru, misalnya akun #5, mencabut peran, dan mengubah batas waktu. Setiap kali node di-restart, ulangi `deploy:local` dan `seed:local`.
 
 Untuk masuk di MetaMask: tambahkan jaringan `http://127.0.0.1:8545` (chain ID 31337), lalu impor private key akun
 Hardhat #0–#4 yang tercetak di terminal 1. Bila MetaMask menolak transaksi setelah node di-restart, buka
