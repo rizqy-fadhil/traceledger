@@ -64,14 +64,34 @@ Akun Hardhat yang dipakai seed: #0 Admin, #1 Produsen, #2 Pengolah, #3 Distribut
 Private key-nya tercetak saat `npm run node`; impor ke MetaMask (jaringan `http://127.0.0.1:8545`, chain ID 31337)
 untuk mencoba tiap peran. Akun-akun ini publik, jangan pernah dipakai di jaringan sungguhan.
 
-### Deploy ke Polygon Amoy
+### Deploy ke Polygon Amoy (belum dijalankan)
 
-1. Salin `contracts/.env.example` menjadi `contracts/.env`, lalu isi `DEPLOYER_PRIVATE_KEY` dengan dompet **khusus testnet**.
-2. Isi saldo POL testnet dompet itu dari faucet Polygon Amoy.
-3. `npm run deploy:amoy`. Alamat kontrak dan ABI tersimpan di `contracts/deployments/amoy.json`.
-4. Verifikasi kode agar bisa dibaca publik di block explorer (perintahnya dicetak di akhir deploy).
+Kontrak belum di-deploy ke testnet. Langkah ini disiapkan untuk nanti; demo saat ini memakai
+[jaringan lokal](#demo-di-jaringan-lokal-hp--laptop).
 
-Dompet yang men-deploy otomatis menjadi Admin kontrak.
+1. **`.env`.** Salin `contracts/.env.example` menjadi `contracts/.env`, lalu isi:
+   - `DEPLOYER_PRIVATE_KEY`: dompet **khusus testnet**. Dompet ini menjadi Admin kontrak.
+   - `ETHERSCAN_API_KEY`: satu API key Etherscan v2, berlaku juga untuk Amoy (chainId 80002).
+   - `AMOY_RPC_URL`: boleh kosong (default `https://polygon-amoy-bor-rpc.publicnode.com`). Domain
+     `rpc-amoy.polygon.technology` diblokir DNS sebagian ISP, jadi tidak dipakai lagi. Untuk koneksi yang lebih
+     stabil, buat RPC gratis di Alchemy.
+2. **Saldo POL testnet** dari faucet Amoy, minimal sekitar 0,1 POL. Catatan: faucet Alchemy dan QuickNode
+   mensyaratkan saldo 0,001 ETH di mainnet pada dompet yang sama.
+3. **Deploy:** `cd contracts; npm run deploy:amoy`. Hasilnya tersimpan di `contracts/deployments/amoy.json` dan
+   `frontend/.env.production` (`VITE_NETWORK=amoy`, `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK`). Kedua file ini
+   boleh di-commit karena alamat kontrak bersifat publik. Jangan masukkan `VITE_PINATA_JWT` ke `.env.production`.
+4. **Verifikasi:** tunggu sekitar 5 blok, lalu jalankan perintah `npx hardhat verify ...` yang dicetak di akhir deploy.
+   `@nomicfoundation/hardhat-verify` 2.1.x sudah memakai Etherscan API v2, jadi tidak perlu `customChains`.
+5. **Daftarkan pelaku:** salin `contracts/actors.example.json` menjadi `contracts/actors.amoy.json`, isi alamat
+   MetaMask keempat pelaku, lalu `npm run register:amoy`. Skrip ini idempoten: alamat yang sudah terdaftar dilewati.
+6. **Vercel:** impor repo, set **Root Directory** `frontend` (preset Vite). `frontend/vercel.json` sudah berisi
+   rewrite SPA, jadi URL QR seperti `/p/7` tidak 404. Di Environment Variables isi `VITE_PUBLIC_URL` dengan domain
+   Vercel. `VITE_PINATA_JWT` opsional dan **nilainya terbaca publik**: pakai key khusus dengan izin Files: Write dan
+   batas pemakaian (max uses), lalu cabut setelah demo.
+
+Saat build lokal, Vite juga membaca `frontend/.env.local`. Tiga nilai jaringan tetap diambil dari `.env.production`,
+tetapi `VITE_PINATA_JWT` dari `.env.local` ikut masuk ke hasil build. Build di Vercel tidak terpengaruh karena
+`.env.local` tidak di-commit.
 
 ## Frontend
 
