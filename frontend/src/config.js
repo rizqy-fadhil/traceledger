@@ -36,6 +36,18 @@ export const NETWORK = {
 export const CONTRACT_ADDRESS = env.VITE_CONTRACT_ADDRESS || "";
 export const DEPLOY_BLOCK = Number(env.VITE_DEPLOY_BLOCK || 0);
 export const IPFS_GATEWAY = (env.VITE_IPFS_GATEWAY || "https://ipfs.io/ipfs/").replace(/\/?$/, "/");
+// Versi demo lokal: JWT dibaca di browser. Jangan dipakai untuk situs publik.
+export const PINATA_JWT = env.VITE_PINATA_JWT || "";
+
+// Alamat situs yang dipakai di QR Code. Default: alamat yang sedang dibuka.
+export const PUBLIC_URL = (env.VITE_PUBLIC_URL || (typeof window !== "undefined" ? window.location.origin : "")).replace(
+  /\/$/,
+  ""
+);
+
+export function verifyUrl(productId) {
+  return `${PUBLIC_URL}/p/${productId}`;
+}
 
 // Nama jaringan yang mungkin dipakai dompet, untuk pesan "jaringan salah"
 const KNOWN_CHAINS = {

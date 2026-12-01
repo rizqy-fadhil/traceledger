@@ -94,7 +94,10 @@ Aplikasi React di folder [`frontend/`](frontend/), dengan tampilan mengikuti pro
 | Admin: daftar pelaku, tambah pelaku, cabut peran | `/app/pelaku` | 5 · E9, K5 |
 | Admin: batas waktu serah terima | `/app/batas-waktu` | 5 · E10 |
 | Admin: akun saya | `/app/akun` | 5 · I5 |
-| Halaman pelaku lainnya (Batch produk, Stok toko) | `/app/...` | 4, 7 (sedang dikerjakan) |
+| Produsen: batch produk | `/app/batch` | 4 · E6 |
+| Produsen: daftarkan batch, unggah ke IPFS | `/app/batch/daftar` | 4 · E7, K4, H6 |
+| Produsen: detail batch dan label QR | `/app/batch/<id>` | 4 · E8 |
+| Stok toko | `/app/stok` | 7 (sedang dikerjakan) |
 
 Halaman konsumen hanya membaca data lewat RPC, jadi tidak butuh dompet. Riwayat dan aktivitas pelaku dibaca dari
 event kontrak; bila RPC menolak rentang blok yang terlalu besar, pencarian dipecah otomatis. CID berkas dicatat sebagai
@@ -119,6 +122,28 @@ mendaftarkan pelaku baru, misalnya akun #5, mencabut peran, dan mengubah batas w
 Untuk masuk di MetaMask: tambahkan jaringan `http://127.0.0.1:8545` (chain ID 31337), lalu impor private key akun
 Hardhat #0–#4 yang tercetak di terminal 1. Bila MetaMask menolak transaksi setelah node di-restart, buka
 Settings → Advanced → Clear activity tab data.
+
+### Unggah berkas ke IPFS (Pinata)
+
+Produsen mengunggah foto dan sertifikat ke IPFS lewat [Pinata](https://pinata.cloud) sebelum batch dicatat.
+
+1. Buat akun di https://app.pinata.cloud, buka **API Keys**, klik **New Key**.
+2. Matikan Admin dan beri izin **Files: Write** saja. Simpan JWT yang muncul; JWT tidak bisa dilihat lagi.
+3. Tambahkan baris ini ke `frontend/.env.local`, lalu jalankan ulang `npm run dev`:
+
+   ```
+   VITE_PINATA_JWT=eyJhbGciOi...
+   ```
+
+`deploy:local` hanya memperbarui `VITE_NETWORK`, `VITE_CONTRACT_ADDRESS`, dan `VITE_DEPLOY_BLOCK`, jadi baris JWT
+tetap ada setelah deploy ulang.
+
+> **Versi demo.** Variabel `VITE_` ikut terkirim ke browser, sehingga JWT bisa dibaca siapa pun yang membuka
+> aplikasinya. Ini cukup untuk demo lokal. Untuk situs yang dipublikasikan, unggahan sebaiknya lewat server yang
+> membuat signed upload URL agar JWT tidak keluar dari server.
+
+Berkas diunggah ke jaringan IPFS publik dan dicatat di kontrak sebagai `<cid>?filename=<nama>`. Label QR di halaman
+detail batch berisi alamat situs yang sedang dibuka; atur `VITE_PUBLIC_URL` bila situs sudah punya alamat publik.
 
 ## Biaya gas (jaringan lokal Hardhat)
 
