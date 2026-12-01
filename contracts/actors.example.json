@@ -1,0 +1,6 @@
+[
+  { "address": "0x0000000000000000000000000000000000000001", "name": "Kebun Contoh 01", "role": "Producer" },
+  { "address": "0x0000000000000000000000000000000000000002", "name": "Pengolahan Contoh", "role": "Processor" },
+  { "address": "0x0000000000000000000000000000000000000003", "name": "Distributor Contoh", "role": "Distributor" },
+  { "address": "0x0000000000000000000000000000000000000004", "name": "Toko Contoh", "role": "Retailer" }
+]
