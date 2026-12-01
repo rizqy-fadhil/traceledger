@@ -28,9 +28,20 @@ export const NETWORKS = {
 const env = import.meta.env;
 const base = NETWORKS[env.VITE_NETWORK] ?? NETWORKS.localhost;
 
+/**
+ * Node Hardhat lokal dibaca di host yang sama dengan halaman: laptop yang membuka localhost:5173 memakai
+ * localhost:8545, HP yang membuka 192.168.x.x:5173 memakai 192.168.x.x:8545 (mode demo LAN).
+ */
+function defaultRpcUrl(network) {
+  if (network.key === "localhost" && typeof window !== "undefined" && window.location.hostname) {
+    return `http://${window.location.hostname}:8545`;
+  }
+  return network.rpcUrl;
+}
+
 export const NETWORK = {
   ...base,
-  rpcUrl: env.VITE_RPC_URL || base.rpcUrl,
+  rpcUrl: env.VITE_RPC_URL || defaultRpcUrl(base),
 };
 
 export const CONTRACT_ADDRESS = env.VITE_CONTRACT_ADDRESS || "";

@@ -4,6 +4,14 @@ import { verifyUrl } from "../config.js";
 
 const QR_SIZE = 176;
 
+function hostOf(url) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Label QR berisi tautan ke halaman verifikasi, bisa diunduh sebagai PNG atau SVG untuk dicetak.
  * `note` (opsional) tampil tepat di bawah QR; `title` (opsional) mengganti judul panel.
@@ -11,7 +19,9 @@ const QR_SIZE = 176;
 export default function QrLabel({ productId, label, note, title = "Label QR" }) {
   const ref = useRef(null);
   const url = verifyUrl(productId);
-  const isLocal = /\/\/(localhost|127\.0\.0\.1)/.test(url);
+  const host = hostOf(url);
+  const isLocal = host === "localhost" || host === "[::1]" || host.startsWith("127.");
+  const isLan = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
 
   function labelSvg() {
     const qr = new XMLSerializer().serializeToString(ref.current);
@@ -64,10 +74,14 @@ export default function QrLabel({ productId, label, note, title = "Label QR" }) 
           </p>
         </div>
         {note && <p className="small">{note}</p>}
-        <p className="small muted">
-          Berisi tautan ke halaman verifikasi {label}. Cetak minimal 25 mm.
-          {isLocal && " QR ini berisi alamat localhost, jadi hanya bisa dibuka dari laptop ini. Setelah situs dipublikasikan, atur VITE_PUBLIC_URL."}
-        </p>
+        <p className="small muted">Berisi tautan ke halaman verifikasi {label}. Cetak minimal 25 mm.</p>
+        {isLocal && (
+          <p className="small red">
+            QR ini berisi alamat {host}, jadi HP tidak bisa membukanya. Untuk demo dari HP, jalankan frontend dengan{" "}
+            <span className="mono">npm run dev:lan</span>.
+          </p>
+        )}
+        {isLan && <p className="small">HP harus terhubung ke Wi-Fi yang sama dengan laptop ini.</p>}
         <p className="mono muted break" style={{ fontSize: 11 }}>
           {url}
         </p>
