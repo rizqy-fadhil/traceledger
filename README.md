@@ -145,6 +145,53 @@ tetap ada setelah deploy ulang.
 Berkas diunggah ke jaringan IPFS publik dan dicatat di kontrak sebagai `<cid>?filename=<nama>`. Label QR di halaman
 detail batch berisi alamat situs yang sedang dibuka; atur `VITE_PUBLIC_URL` bila situs sudah punya alamat publik.
 
+## Demo di jaringan lokal (HP + laptop)
+
+Node Hardhat berjalan di laptop dan bisa dibuka HP lewat Wi-Fi yang sama, jadi QR di kemasan bisa dipindai dari HP.
+Akun MetaMask Anda sendiri langsung dipakai sebagai Admin dan pelaku, tanpa impor private key: node lokal "meminjam"
+alamat itu (impersonation) dan mengisinya 100 ETH. Ini hanya berlaku di chain 31337; skrip berhenti di jaringan lain.
+
+1. **Isi alamat.** Salin `contracts/actors.local.example.json` menjadi `contracts/actors.local.json`, lalu isi alamat
+   lengkap Account 1 (`admin`) dan keempat pelaku. File ini tidak ikut di-commit. Tanpa file ini, skrip memakai akun
+   Hardhat #0–#4 seperti biasa.
+2. **Jalankan.**
+
+   ```powershell
+   # terminal 1
+   cd contracts; npm run node:lan
+   # terminal 2
+   cd contracts; npm run demo:reset
+   cd ..\frontend; npm run dev:lan
+   ```
+
+   `dev:lan` mencetak alamat untuk HP, misalnya `Buka dari HP: http://192.168.1.56:5173`. QR di halaman detail batch
+   berisi alamat ini walaupun laptop membuka `localhost:5173`. Halaman yang dibuka dari HP otomatis membaca node di IP
+   yang sama (`http://<ip>:8545`).
+3. **MetaMask di laptop.** Tambahkan jaringan manual: nama "TraceLedger Lokal", RPC `http://127.0.0.1:8545`,
+   Chain ID `31337`, simbol `ETH`. Account 1, Produsen, dan seterusnya langsung bisa dipakai; saldo ETH-nya sudah
+   diisi oleh `demo:reset`.
+4. **Setiap kali node di-restart:** jalankan `npm run demo:reset` lagi, lalu di MetaMask buka
+   **Settings → Advanced → Clear activity tab data** (atau cari "clear activity" di Settings). Tanpa langkah ini,
+   MetaMask menolak transaksi karena nonce lama.
+5. **Windows Firewall.** Node.js harus diizinkan menerima koneksi masuk di profil jaringan yang sedang dipakai, dan
+   profil Wi-Fi laptop sebaiknya **Private**. Cek dulu (perintah ini hanya membaca):
+
+   ```powershell
+   Get-NetConnectionProfile | Select-Object InterfaceAlias, Name, NetworkCategory
+   Get-NetFirewallRule -Enabled True -Direction Inbound -Action Allow |
+     Where-Object DisplayName -match "node" | Select-Object DisplayName, Profile
+   ```
+
+   Bila profil Wi-Fi masih Public, ubah di **Settings → Network & internet → Wi-Fi → (nama jaringan) → Network profile
+   type → Private**. Bila Windows memunculkan dialog firewall saat `node:lan` atau `dev:lan` pertama kali jalan, centang
+   **Private networks**.
+6. **HP tidak bisa membuka alamat laptop?** Wi-Fi kampus sering memblokir koneksi antarperangkat. Nyalakan
+   **Mobile hotspot** di Windows, sambungkan HP ke hotspot itu, lalu jalankan ulang `npm run dev:lan` supaya IP di QR
+   ikut berubah (hotspot didahulukan, biasanya `192.168.137.1`). Untuk memaksa alamat tertentu, isi
+   `VITE_PUBLIC_URL` di `frontend/.env.local`.
+7. **Keterbatasan.** Data hilang saat node dimatikan, dan demo hanya jalan selama laptop menyala. Untuk jaringan uji
+   publik, lihat bagian Deploy ke Polygon Amoy.
+
 ## Biaya gas (jaringan lokal Hardhat)
 
 | Fungsi | Rata-rata gas |
