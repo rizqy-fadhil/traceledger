@@ -70,7 +70,7 @@ export function pageInfo(key) {
 }
 
 /** Path halaman pelaku yang masih memakai Placeholder. */
-const IMPLEMENTED = ["akun", "serah-terima", "ringkasan", "batch-dimiliki", "riwayat", "pelaku", "batas-waktu", "batch"];
+const IMPLEMENTED = ["akun", "serah-terima", "ringkasan", "batch-dimiliki", "riwayat", "pelaku", "batas-waktu", "batch", "stok"];
 export const roleRoutes = Object.keys(PAGES)
   .filter((k) => !IMPLEMENTED.includes(k))
   .map((path) => ({ path }));

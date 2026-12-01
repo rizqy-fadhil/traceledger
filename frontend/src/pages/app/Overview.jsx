@@ -3,7 +3,8 @@ import { useLedger } from "../../wallet/LedgerContext.jsx";
 import { DeadlineChip, ScorePanel, isLate } from "../../components/dashboard.jsx";
 import { OwnedStatusChip, activitySentence } from "../../components/ledgerText.jsx";
 import { Notice, SkeletonRows } from "../../components/ui.jsx";
-import { batchLabel, formatDateShort, formatDateTime, formatNumber } from "../../lib/format.js";
+import { RetailerScoreInfo, retailerStock, sortStock } from "../../components/retailer.jsx";
+import { batchLabel, formatDateShort, formatDateTime, formatNumber, shortAddress } from "../../lib/format.js";
 import { NEXT_ROLE, Role } from "../../lib/roles.js";
 import { NETWORK } from "../../config.js";
 
@@ -48,10 +49,16 @@ export default function Overview() {
         <div className="grid-main-side">
           <div className="stack-side">
             <ActionItems ledger={ledger} />
-            <OwnedPreview ledger={ledger} ownedPage={ownedPage} />
+            {actor.role === Role.Retailer ? (
+              <StockPreview ledger={ledger} />
+            ) : (
+              <OwnedPreview ledger={ledger} ownedPage={ownedPage} />
+            )}
           </div>
           <div className="stack-side">
-            {actor.role !== Role.Retailer && (
+            {actor.role === Role.Retailer ? (
+              <RetailerScoreInfo />
+            ) : (
               <ScorePanel
                 actor={actor}
                 footnote="Skor dihitung dari serah terima yang Anda ajukan. Pengajuan yang masih menunggu penerima ada di halaman Serah terima."
@@ -177,6 +184,56 @@ function OwnedPreview({ ledger, ownedPage }) {
             Menampilkan {OWNED_PREVIEW} dari {owned.length} batch
           </span>
           <Link to={`/app/${ownedPage}`}>Lihat semua</Link>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** J6 Ringkasan Toko: batch yang sudah diterima, terbaru lebih dulu. */
+function StockPreview({ ledger }) {
+  const rows = sortStock(retailerStock(ledger), "newest");
+  const shown = rows.slice(0, OWNED_PREVIEW);
+  const actors = ledger.data.actors;
+  return (
+    <section className="panel">
+      <div className="panel-head">
+        <h2 className="h2">Stok toko</h2>
+        <span className="small muted">{rows.length} batch</span>
+      </div>
+      {rows.length === 0 ? (
+        <div className="panel-item small muted">
+          Belum ada batch di toko. Batch muncul di sini setelah Anda menerima serah terima dari Distributor.
+        </div>
+      ) : (
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Batch</th>
+              <th>Produk</th>
+              <th>Diterima</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map(({ product: p, receivedAt, from }) => (
+              <tr key={p.id}>
+                <td>{batchLabel(p.id)}</td>
+                <td>
+                  {p.name}
+                  {from && <div className="mono muted">Dari {actors[from]?.name ?? shortAddress(from)}</div>}
+                </td>
+                <td>{receivedAt != null ? formatDateShort(receivedAt) : "…"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {rows.length > 0 && (
+        <div className="panel-foot">
+          <span>
+            Menampilkan {shown.length} dari {rows.length} batch
+          </span>
+          <Link to="/app/stok">Lihat semua</Link>
         </div>
       )}
     </section>
