@@ -1,0 +1,9 @@
+{
+  "admin": "0x0000000000000000000000000000000000000010",
+  "actors": [
+    { "address": "0x0000000000000000000000000000000000000011", "name": "Kebun Contoh 01", "role": "Producer" },
+    { "address": "0x0000000000000000000000000000000000000012", "name": "Pengolahan Contoh", "role": "Processor" },
+    { "address": "0x0000000000000000000000000000000000000013", "name": "Distributor Contoh", "role": "Distributor" },
+    { "address": "0x0000000000000000000000000000000000000014", "name": "Toko Contoh", "role": "Retailer" }
+  ]
+}

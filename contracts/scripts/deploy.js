@@ -6,12 +6,29 @@
 const fs = require("fs");
 const path = require("path");
 const hre = require("hardhat");
+const { LOCAL_NETWORKS, impersonate, loadLocalActors } = require("./lib/local-actors");
 
 const ADMIN_NAME = process.env.ADMIN_NAME || "Admin jaringan";
 const DEADLINE_DAYS = Number(process.env.TRANSFER_DEADLINE_DAYS || 3);
 
-async function main() {
+/**
+ * Deployer = Admin kontrak. Di jaringan lokal, bila contracts/actors.local.json berisi "admin",
+ * alamat itu dipinjam lewat impersonation supaya akun MetaMask sendiri menjadi Admin.
+ */
+async function getDeployer() {
+  if (LOCAL_NETWORKS.includes(hre.network.name)) {
+    const local = loadLocalActors(hre.ethers);
+    if (local) {
+      console.log(`Mode demo: Admin dari ${path.basename(local.file)}`);
+      return impersonate(hre, local.admin);
+    }
+  }
   const [deployer] = await hre.ethers.getSigners();
+  return deployer;
+}
+
+async function main() {
+  const deployer = await getDeployer();
   if (!deployer) {
     throw new Error("Tidak ada akun deployer. Isi DEPLOYER_PRIVATE_KEY di contracts/.env");
   }
@@ -21,7 +38,7 @@ async function main() {
   console.log(`Deployer : ${deployer.address}`);
   console.log(`Saldo    : ${hre.ethers.formatEther(balance)} ${network === "amoy" ? "POL" : "ETH"}`);
 
-  const TraceLedger = await hre.ethers.getContractFactory("TraceLedger");
+  const TraceLedger = await hre.ethers.getContractFactory("TraceLedger", deployer);
   const tl = await TraceLedger.deploy(ADMIN_NAME, DEADLINE_DAYS);
   await tl.waitForDeployment();
   const address = await tl.getAddress();
