@@ -1,0 +1,6 @@
+[
+  { "address": "0x19890EbcCd451E78c693e94e120AB05EE6A5A2b5", "name": "Kebun Contoh 01", "role": "Producer" },
+  { "address": "0x73Eaa2b2747B2dEd80e5DeefE1f94Fb3fCf3229A", "name": "Pengolahan Contoh", "role": "Processor" },
+  { "address": "0x2a1dc2397eB0bb56EBd46804c46c15E4049856a5", "name": "Distributor Contoh", "role": "Distributor" },
+  { "address": "0x2B22787315d75e2625F5fbcdc42E5422A31ced9f", "name": "Toko Contoh", "role": "Retailer" }
+]

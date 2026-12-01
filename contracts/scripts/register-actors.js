@@ -1,13 +1,15 @@
 // Daftarkan pelaku rantai pasok dari file JSON lewat dompet admin.
 // Idempoten: alamat yang sudah terdaftar (role != None) dilewati, jadi aman dijalankan ulang.
 //
-//   npx hardhat run scripts/register-actors.js --network amoy
+//   npx hardhat run scripts/register-actors.js --network sepolia
 //
-// File yang dibaca: contracts/actors.<network>.json (misalnya actors.amoy.json),
-// atau path lain lewat ACTORS_FILE. Format: lihat actors.example.json.
+// File yang dibaca sesuai hre.network.name: contracts/actors.<network>.json dan
+// contracts/deployments/<network>.json (misalnya actors.sepolia.json), atau file pelaku lain
+// lewat ACTORS_FILE. Format: lihat actors.example.json.
 const fs = require("fs");
 const path = require("path");
 const hre = require("hardhat");
+const { assertExpectedChain } = require("./lib/network");
 
 const Role = { Producer: 2, Processor: 3, Distributor: 4, Retailer: 5 };
 const ROLE_LABEL = { 1: "Admin", 2: "Produsen", 3: "Pengolah", 4: "Distributor", 5: "Toko" };
@@ -38,6 +40,7 @@ function loadActors(file) {
 
 async function main() {
   const network = hre.network.name;
+  await assertExpectedChain(hre);
   const deployment = path.join(__dirname, "..", "deployments", `${network}.json`);
   if (!fs.existsSync(deployment)) throw new Error(`deployments/${network}.json tidak ada. Deploy kontrak dulu.`);
   const { address } = JSON.parse(fs.readFileSync(deployment, "utf8"));
