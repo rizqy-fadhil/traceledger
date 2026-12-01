@@ -7,7 +7,7 @@ Setiap batch kopi dicatat dari **Produsen → Pengolah → Distributor → Toko*
 di kemasan untuk melihat riwayatnya, tanpa akun dan tanpa dompet.
 
 - Prototipe: [Figma](https://www.figma.com/design/vCanxnsyD6sq4Wk6EDAa51/Traceledger---ISIT-I1-KELOMPOK-08?node-id=2212-5073)
-- Jaringan: Polygon Amoy (testnet)
+- Jaringan: Ethereum Sepolia (testnet), situs publik di Vercel
 - Stack: Solidity + Hardhat, IPFS, React + Ethers.js
 
 ## Struktur
@@ -64,34 +64,67 @@ Akun Hardhat yang dipakai seed: #0 Admin, #1 Produsen, #2 Pengolah, #3 Distribut
 Private key-nya tercetak saat `npm run node`; impor ke MetaMask (jaringan `http://127.0.0.1:8545`, chain ID 31337)
 untuk mencoba tiap peran. Akun-akun ini publik, jangan pernah dipakai di jaringan sungguhan.
 
-### Deploy ke Polygon Amoy (belum dijalankan)
+### Deployment publik (Ethereum Sepolia + Vercel)
 
-Kontrak belum di-deploy ke testnet. Langkah ini disiapkan untuk nanti; demo saat ini memakai
-[jaringan lokal](#demo-di-jaringan-lokal-hp--laptop).
+Kontrak berjalan di jaringan uji **Ethereum Sepolia** (chain ID 11155111), dan situs publiknya di Vercel membaca
+kontrak ini.
 
-1. **`.env`.** Salin `contracts/.env.example` menjadi `contracts/.env`, lalu isi:
-   - `DEPLOYER_PRIVATE_KEY`: dompet **khusus testnet**. Dompet ini menjadi Admin kontrak.
-   - `ETHERSCAN_API_KEY`: satu API key Etherscan v2, berlaku juga untuk Amoy (chainId 80002).
-   - `AMOY_RPC_URL`: boleh kosong (default `https://polygon-amoy-bor-rpc.publicnode.com`). Domain
-     `rpc-amoy.polygon.technology` diblokir DNS sebagian ISP, jadi tidak dipakai lagi. Untuk koneksi yang lebih
-     stabil, buat RPC gratis di Alchemy.
-2. **Saldo POL testnet** dari faucet Amoy, minimal sekitar 0,1 POL. Catatan: faucet Alchemy dan QuickNode
-   mensyaratkan saldo 0,001 ETH di mainnet pada dompet yang sama.
-3. **Deploy:** `cd contracts; npm run deploy:amoy`. Hasilnya tersimpan di `contracts/deployments/amoy.json` dan
-   `frontend/.env.production` (`VITE_NETWORK=amoy`, `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK`). Kedua file ini
-   boleh di-commit karena alamat kontrak bersifat publik. Jangan masukkan `VITE_PINATA_JWT` ke `.env.production`.
-4. **Verifikasi:** tunggu sekitar 5 blok, lalu jalankan perintah `npx hardhat verify ...` yang dicetak di akhir deploy.
-   `@nomicfoundation/hardhat-verify` 2.1.x sudah memakai Etherscan API v2, jadi tidak perlu `customChains`.
-5. **Daftarkan pelaku:** salin `contracts/actors.example.json` menjadi `contracts/actors.amoy.json`, isi alamat
-   MetaMask keempat pelaku, lalu `npm run register:amoy`. Skrip ini idempoten: alamat yang sudah terdaftar dilewati.
-6. **Vercel:** impor repo, set **Root Directory** `frontend` (preset Vite). `frontend/vercel.json` sudah berisi
-   rewrite SPA, jadi URL QR seperti `/p/7` tidak 404. Di Environment Variables isi `VITE_PUBLIC_URL` dengan domain
-   Vercel. `VITE_PINATA_JWT` opsional dan **nilainya terbaca publik**: pakai key khusus dengan izin Files: Write dan
-   batas pemakaian (max uses), lalu cabut setelah demo.
+| | |
+|---|---|
+| Alamat kontrak | [`0x80e0F1775652fd9839d9c67F692F5b12750D5A93`](https://sepolia.etherscan.io/address/0x80e0F1775652fd9839d9c67F692F5b12750D5A93) |
+| Blok deploy | 12249166 |
+| Admin | `0xeC92B6c1D8B8821Fd26b552CA14ABab49c34D799` |
+| Verifikasi kode | Terverifikasi di [Etherscan Sepolia](https://sepolia.etherscan.io/address/0x80e0F1775652fd9839d9c67F692F5b12750D5A93#code) |
+
+Pelaku demo (dari [`contracts/actors.sepolia.json`](contracts/actors.sepolia.json)), masing-masing sudah diberi
+0,005 Sepolia ETH untuk gas:
+
+| Nama | Peran | Alamat |
+|---|---|---|
+| Kebun Contoh 01 | Produsen | `0x19890EbcCd451E78c693e94e120AB05EE6A5A2b5` |
+| Pengolahan Contoh | Pengolah | `0x73Eaa2b2747B2dEd80e5DeefE1f94Fb3fCf3229A` |
+| Distributor Contoh | Distributor | `0x2a1dc2397eB0bb56EBd46804c46c15E4049856a5` |
+| Toko Contoh | Toko | `0x2B22787315d75e2625F5fbcdc42E5422A31ced9f` |
+
+Di MetaMask, pilih jaringan Sepolia (aktifkan "Show test networks" bila belum terlihat).
+
+#### Deploy ulang
+
+1. Salin `contracts/.env.example` menjadi `contracts/.env`, lalu isi `DEPLOYER_PRIVATE_KEY` (dompet **khusus
+   testnet**; dompet ini menjadi Admin) dan `ETHERSCAN_API_KEY` (satu key Etherscan v2 berlaku untuk Sepolia dan
+   Amoy). `SEPOLIA_RPC_URL` boleh kosong (default `https://ethereum-sepolia-rpc.publicnode.com`).
+2. Isi saldo Sepolia ETH dompet deployer. Sekitar 0,03 ETH cukup untuk deploy, pendaftaran, dan isi gas pelaku.
+3. Jalankan berurutan di `contracts/`:
+
+   ```bash
+   npm run deploy:sepolia     # deployments/sepolia.json + frontend/.env.production
+   npx hardhat verify --network sepolia <alamat> "Admin jaringan" 3   # perintah lengkap dicetak di akhir deploy
+   npm run register:sepolia   # daftarkan pelaku dari actors.sepolia.json (idempoten)
+   npm run fund:sepolia       # kirim 0,005 ETH ke pelaku yang saldonya < 0,003 ETH, sisakan 0,01 ETH di deployer
+   ```
+
+   Semua skrip berhenti bila chain ID dari RPC tidak sama dengan yang tertulis di `hardhat.config.js`.
+4. Commit `contracts/deployments/sepolia.json` dan `frontend/.env.production`. Alamat kontrak bersifat publik.
+   Jangan masukkan `VITE_PINATA_JWT` ke `.env.production`.
+
+#### Vercel
+
+1. **Add New → Project**, lalu import repo `traceledger`.
+2. Set **Root Directory** ke `frontend`. Framework preset terdeteksi sebagai **Vite**.
+3. Klik **Deploy**.
+
+Environment Variables tidak wajib, karena alamat kontrak dibaca dari `frontend/.env.production`. `VITE_PUBLIC_URL`
+juga tidak perlu karena QR otomatis memakai domain Vercel yang sedang dibuka. `frontend/vercel.json` berisi rewrite
+SPA, jadi URL QR seperti `/p/7` tidak 404.
+
+`VITE_PINATA_JWT` opsional, untuk unggah foto dan sertifikat oleh Produsen. **Nilainya ikut terkirim ke browser dan
+bisa dibaca siapa pun.** Pakai key khusus dengan izin **Files: Write** saja, lalu cabut setelah penilaian.
 
 Saat build lokal, Vite juga membaca `frontend/.env.local`. Tiga nilai jaringan tetap diambil dari `.env.production`,
 tetapi `VITE_PINATA_JWT` dari `.env.local` ikut masuk ke hasil build. Build di Vercel tidak terpengaruh karena
 `.env.local` tidak di-commit.
+
+Polygon Amoy tetap didukung lewat `npm run deploy:amoy`, `register:amoy`, dan `fund:amoy` bila punya saldo POL testnet.
 
 ## Frontend
 
@@ -210,7 +243,7 @@ alamat itu (impersonation) dan mengisinya 100 ETH. Ini hanya berlaku di chain 31
    ikut berubah (hotspot didahulukan, biasanya `192.168.137.1`). Untuk memaksa alamat tertentu, isi
    `VITE_PUBLIC_URL` di `frontend/.env.local`.
 7. **Keterbatasan.** Data hilang saat node dimatikan, dan demo hanya jalan selama laptop menyala. Untuk jaringan uji
-   publik, lihat bagian Deploy ke Polygon Amoy.
+   publik, lihat bagian [Deployment publik](#deployment-publik-ethereum-sepolia--vercel).
 
 ## Biaya gas (jaringan lokal Hardhat)
 
@@ -227,7 +260,7 @@ alamat itu (impersonation) dan mengisinya 100 ETH. Ini hanya berlaku di chain 31
 | `setTransferDeadline` | 28.083 |
 
 Angka diambil dari `npm run test:gas`. `initiateTransfer` ikut mencatat nomor blok pengajuan supaya catatan pengirim
-bisa dibaca penerima tanpa memindai log, dan ini menambah sekitar 19 ribu gas. Biaya di Amoy dalam POL bergantung pada harga gas saat transaksi.
+bisa dibaca penerima tanpa memindai log, dan ini menambah sekitar 19 ribu gas. Biaya di Sepolia dalam ETH bergantung pada harga gas saat transaksi.
 
 ## Tim
 
