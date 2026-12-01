@@ -85,7 +85,7 @@ export default function ChainProof() {
 
         <p>
           {contractUrl ? (
-            <ExternalLink href={contractUrl}>Lihat kontrak di Polygonscan Amoy</ExternalLink>
+            <ExternalLink href={contractUrl}>Lihat kontrak di {NETWORK.explorerName}</ExternalLink>
           ) : (
             <span className="small muted">Jaringan lokal Hardhat tidak punya penjelajah blok publik.</span>
           )}
