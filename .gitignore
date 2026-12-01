@@ -17,6 +17,10 @@ contracts/gasReporterOutput.json
 # hasil deploy lokal berubah tiap kali node di-restart; deploy Amoy tetap di-commit
 contracts/deployments/localhost.json
 contracts/deployments/hardhat.json
+# alamat MetaMask pribadi untuk demo lokal
+contracts/actors.local.json
+# daftar pelaku Amoy disiapkan per orang; contoh ada di actors.example.json
+contracts/actors.amoy.json
 
 # Frontend
 frontend/dist/

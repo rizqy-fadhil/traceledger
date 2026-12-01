@@ -2,11 +2,14 @@
 // Jalankan setelah deploy:
 //   npx hardhat run scripts/seed.js --network localhost
 //
-// Akun Hardhat yang dipakai (impor private key-nya ke MetaMask untuk mencoba tiap peran):
-//   #0 Admin, #1 Produsen, #2 Pengolah, #3 Distributor, #4 Toko
+// Akun yang dipakai:
+// - Bila contracts/actors.local.json ada (mode demo): alamat MetaMask di file itu, dipinjam lewat
+//   impersonation dan diisi 100 ETH, jadi tidak perlu impor private key.
+// - Bila tidak ada: akun Hardhat #0 Admin, #1 Produsen, #2 Pengolah, #3 Distributor, #4 Toko.
 const fs = require("fs");
 const path = require("path");
 const hre = require("hardhat");
+const { assertLocalChain, impersonate, loadLocalActors } = require("./lib/local-actors");
 
 const Role = { Producer: 2, Processor: 3, Distributor: 4, Retailer: 5 };
 // CID contoh (bukan berkas sungguhan). Formatnya sama dengan hasil unggah frontend:
@@ -18,16 +21,38 @@ const SAMPLE_CIDS = [
 
 async function main() {
   if (hre.network.name === "amoy") throw new Error("Seed hanya untuk jaringan lokal.");
+  await assertLocalChain(hre);
   const file = path.join(__dirname, "..", "deployments", `${hre.network.name}.json`);
   const { address } = JSON.parse(fs.readFileSync(file, "utf8"));
-  const [admin, producer, processor, distributor, retailer] = await hre.ethers.getSigners();
+
+  const local = loadLocalActors(hre.ethers);
+  let admin, producer, processor, distributor, retailer;
+  let names = ["Kebun Contoh 01", "Pengolahan Contoh", "Distributor Contoh", "Toko Contoh"];
+  if (local) {
+    console.log(`Mode demo: alamat dari ${path.basename(local.file)}`);
+    const r = local.byRole;
+    admin = await impersonate(hre, local.admin);
+    [producer, processor, distributor, retailer] = await Promise.all(
+      [r.Producer, r.Processor, r.Distributor, r.Retailer].map((a) => impersonate(hre, a.address))
+    );
+    names = [r.Producer.name, r.Processor.name, r.Distributor.name, r.Retailer.name];
+  } else {
+    [admin, producer, processor, distributor, retailer] = await hre.ethers.getSigners();
+  }
+
   const tl = await hre.ethers.getContractAt("TraceLedger", address, admin);
+  const contractAdmin = await tl.admin();
+  if (contractAdmin !== admin.address) {
+    throw new Error(
+      `Admin kontrak ${contractAdmin} berbeda dengan ${admin.address}. Jalankan deploy:local lagi (atau npm run demo:reset).`
+    );
+  }
 
   const actors = [
-    [producer, "Kebun Contoh 01", Role.Producer],
-    [processor, "Pengolahan Contoh", Role.Processor],
-    [distributor, "Distributor Contoh", Role.Distributor],
-    [retailer, "Toko Contoh", Role.Retailer],
+    [producer, names[0], Role.Producer],
+    [processor, names[1], Role.Processor],
+    [distributor, names[2], Role.Distributor],
+    [retailer, names[3], Role.Retailer],
   ];
   for (const [signer, name, role] of actors) {
     await (await tl.registerActor(signer.address, name, role)).wait();
