@@ -198,7 +198,7 @@ export async function loadStepTransactions(productId, steps) {
 // ---------------------------------------------------------------------------
 
 /**
- * queryFilter dengan pemecahan rentang otomatis: RPC publik (misalnya Polygon Amoy)
+ * queryFilter dengan pemecahan rentang otomatis: RPC publik (misalnya Sepolia atau Amoy)
  * menolak eth_getLogs untuk rentang blok yang terlalu besar.
  */
 async function queryLogs(contract, filter, fromBlock, toBlock) {

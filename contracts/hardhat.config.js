@@ -1,7 +1,7 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("dotenv").config({ quiet: true });
 
-const { AMOY_RPC_URL, DEPLOYER_PRIVATE_KEY, ETHERSCAN_API_KEY, REPORT_GAS } = process.env;
+const { AMOY_RPC_URL, SEPOLIA_RPC_URL, DEPLOYER_PRIVATE_KEY, ETHERSCAN_API_KEY, REPORT_GAS } = process.env;
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
@@ -19,8 +19,13 @@ module.exports = {
       chainId: 80002,
       accounts: DEPLOYER_PRIVATE_KEY ? [DEPLOYER_PRIVATE_KEY] : [],
     },
+    sepolia: {
+      url: SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com",
+      chainId: 11155111,
+      accounts: DEPLOYER_PRIVATE_KEY ? [DEPLOYER_PRIVATE_KEY] : [],
+    },
   },
-  // Verifikasi kode di block explorer (Etherscan API v2 berlaku juga untuk Polygon Amoy).
+  // Verifikasi kode di block explorer (satu API key Etherscan v2 berlaku untuk Sepolia dan Polygon Amoy).
   etherscan: {
     apiKey: ETHERSCAN_API_KEY || "",
   },

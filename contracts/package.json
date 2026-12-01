@@ -13,7 +13,11 @@
     "deploy:amoy": "hardhat run scripts/deploy.js --network amoy",
     "seed:local": "hardhat run scripts/seed.js --network localhost",
     "demo:reset": "npm run deploy:local && npm run seed:local",
-    "register:amoy": "hardhat run scripts/register-actors.js --network amoy"
+    "register:amoy": "hardhat run scripts/register-actors.js --network amoy",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "register:sepolia": "hardhat run scripts/register-actors.js --network sepolia",
+    "fund:amoy": "hardhat run scripts/fund-actors.js --network amoy",
+    "fund:sepolia": "hardhat run scripts/fund-actors.js --network sepolia"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^6.1.2",
