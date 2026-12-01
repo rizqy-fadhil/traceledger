@@ -20,6 +20,7 @@ import Deadline from "./pages/app/admin/Deadline.jsx";
 import Batches from "./pages/app/producer/Batches.jsx";
 import BatchDetail from "./pages/app/producer/BatchDetail.jsx";
 import RegisterBatch from "./pages/app/producer/RegisterBatch.jsx";
+import Stock from "./pages/app/retailer/Stock.jsx";
 
 export default function App() {
   return (
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="batch" element={<Batches />} />
         <Route path="batch/daftar" element={<RegisterBatch />} />
         <Route path="batch/:batchId" element={<BatchDetail />} />
+        <Route path="stok" element={<Stock />} />
         {roleRoutes.map((r) => (
           <Route key={r.path} path={r.path} element={<Placeholder />} />
         ))}

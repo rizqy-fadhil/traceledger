@@ -48,7 +48,15 @@ async function main() {
   if (fs.existsSync(frontendDir)) {
     const abiDir = path.join(frontendDir, "src", "contracts");
     fs.mkdirSync(abiDir, { recursive: true });
-    fs.writeFileSync(path.join(abiDir, "TraceLedger.abi.json"), JSON.stringify(artifact.abi, null, 2) + "\n");
+    // Tulis ABI hanya bila isinya berubah. Akhir baris disamakan dulu supaya
+    // checkout CRLF di Windows tidak memunculkan diff palsu setiap deploy.
+    const abiPath = path.join(abiDir, "TraceLedger.abi.json");
+    const abiJson = JSON.stringify(artifact.abi, null, 2) + "\n";
+    const normalize = (s) => s.replace(/\r\n/g, "\n");
+    const currentAbi = fs.existsSync(abiPath) ? fs.readFileSync(abiPath, "utf8") : null;
+    if (currentAbi === null || normalize(currentAbi) !== abiJson) {
+      fs.writeFileSync(abiPath, abiJson);
+    }
 
     // localhost -> .env.local (tidak di-commit); amoy -> .env.production (alamat kontrak publik, di-commit)
     const envFile = network === "amoy" ? ".env.production" : ".env.local";

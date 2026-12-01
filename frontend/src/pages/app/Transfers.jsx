@@ -4,6 +4,7 @@ import { useWallet } from "../../wallet/WalletContext.jsx";
 import { useLedger } from "../../wallet/LedgerContext.jsx";
 import { ConfirmDialog, DeadlineChip, ScorePanel, isLate } from "../../components/dashboard.jsx";
 import { Notice, SkeletonRows } from "../../components/ui.jsx";
+import { RetailerScoreInfo } from "../../components/retailer.jsx";
 import { getWriteContract, loadTransferNote } from "../../lib/contract.js";
 import { describeTxError, isUserRejection, sendTx } from "../../lib/tx.js";
 import { batchLabel, formatDateTime, formatNumber, shortAddress, shortHash } from "../../lib/format.js";
@@ -29,7 +30,9 @@ export default function Transfers() {
         <div>
           <h1 className="h1">Serah terima</h1>
           <p className="small muted">
-            {canReceive
+            {!canSend
+              ? "Toko adalah tahap terakhir, jadi hanya ada serah terima masuk. Barang belum menjadi milik Anda sampai Anda menerimanya."
+              : canReceive
               ? "Barang yang dikirim ke Anda belum menjadi milik Anda sampai Anda menerimanya."
               : "Batch yang Anda ajukan tetap milik Anda sampai penerima menerimanya."}
           </p>
@@ -82,14 +85,7 @@ export default function Transfers() {
           )}
         </div>
         {actor.role === Role.Retailer ? (
-          <section className="panel">
-            <div className="panel-head">
-              <h2 className="h2">Skor</h2>
-            </div>
-            <div className="panel-body small muted">
-              Toko tidak mengajukan serah terima, jadi tidak memiliki skor. Skor hanya dihitung untuk pengirim.
-            </div>
-          </section>
+          <RetailerScoreInfo title="Tidak ada skor untuk Toko" />
         ) : (
           <ScorePanel actor={actor} footnote={scoreFootnote(tab, ledger, actor)} />
         )}

@@ -955,6 +955,25 @@ input:focus-visible {
 .filter-bar-2 {
   grid-template-columns: 220px 220px;
 }
+.filter-bar-end {
+  grid-template-columns: 220px;
+  justify-content: end;
+}
+
+/* Tabel yang barisnya bisa dipilih (klik atau Enter) */
+.table-select tbody tr {
+  cursor: pointer;
+}
+.table-select tbody tr:hover td {
+  background: var(--surface);
+}
+.table-select tbody tr[aria-selected="true"] td {
+  background: var(--primary-wash);
+}
+.table-select tbody tr:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
 
 /* Pilihan peran berbentuk kartu radio */
 .radio-grid {
