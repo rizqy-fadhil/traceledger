@@ -18,7 +18,7 @@ export const NETWORKS = {
     name: "Polygon Amoy",
     badge: "Polygon Amoy, chain 80002",
     publicLabel: "Jaringan uji Polygon Amoy",
-    rpcUrl: "https://rpc-amoy.polygon.technology",
+    rpcUrl: "https://polygon-amoy-bor-rpc.publicnode.com",
     explorer: "https://amoy.polygonscan.com",
     nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
     isSample: false,
