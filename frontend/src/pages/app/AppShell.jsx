@@ -5,7 +5,7 @@ import { LedgerProvider, useLedger } from "../../wallet/LedgerContext.jsx";
 import { Notice } from "../../components/ui.jsx";
 import { NETWORK } from "../../config.js";
 import { roleLabel } from "../../lib/roles.js";
-import { shortAddress } from "../../lib/format.js";
+import { batchLabel, shortAddress } from "../../lib/format.js";
 import { homePathFor, navFor, pageInfo } from "./roleNav.js";
 
 /** Kerangka halaman pelaku: menu samping per peran + bilah atas (jaringan, alamat, peran). */
@@ -31,7 +31,8 @@ export default function AppShell() {
   );
 }
 
-const SUB_PAGES = { ajukan: "Ajukan serah terima" };
+const SUB_PAGES = { ajukan: "Ajukan serah terima", daftar: "Daftarkan batch" };
+const subLabel = (sub) => SUB_PAGES[sub] ?? (/^\d+$/.test(sub ?? "") ? batchLabel(sub) : null);
 
 function Shell({ actor, account, nav, pageKey, sub }) {
   const location = useLocation();
@@ -79,11 +80,11 @@ function Shell({ actor, account, nav, pageKey, sub }) {
       <div>
         <header className="topbar">
           <div className="crumbs">
-            {sub && SUB_PAGES[sub] ? (
+            {subLabel(sub) ? (
               <>
                 {page?.label}
                 <span className="sep">/</span>
-                <strong>{SUB_PAGES[sub]}</strong>
+                <strong>{subLabel(sub)}</strong>
               </>
             ) : (
               <>

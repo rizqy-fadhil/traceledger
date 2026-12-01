@@ -52,13 +52,26 @@ async function main() {
 
     // localhost -> .env.local (tidak di-commit); amoy -> .env.production (alamat kontrak publik, di-commit)
     const envFile = network === "amoy" ? ".env.production" : ".env.local";
-    const env = [
-      `VITE_NETWORK=${network === "amoy" ? "amoy" : "localhost"}`,
-      `VITE_CONTRACT_ADDRESS=${address}`,
-      `VITE_DEPLOY_BLOCK=${receipt.blockNumber}`,
-      "",
-    ].join("\n");
-    fs.writeFileSync(path.join(frontendDir, envFile), env);
+    // Hanya tiga nilai ini yang diperbarui; baris lain (misalnya VITE_PINATA_JWT) dibiarkan
+    const updates = {
+      VITE_NETWORK: network === "amoy" ? "amoy" : "localhost",
+      VITE_CONTRACT_ADDRESS: address,
+      VITE_DEPLOY_BLOCK: String(receipt.blockNumber),
+    };
+    const envPath = path.join(frontendDir, envFile);
+    const lines = fs.existsSync(envPath) ? fs.readFileSync(envPath, "utf8").split(/\r?\n/) : [];
+    const seen = new Set();
+    const merged = lines.map((line) => {
+      const key = line.split("=")[0].trim();
+      if (key in updates) {
+        seen.add(key);
+        return `${key}=${updates[key]}`;
+      }
+      return line;
+    });
+    while (merged.length && merged[merged.length - 1].trim() === "") merged.pop();
+    for (const [key, value] of Object.entries(updates)) if (!seen.has(key)) merged.push(`${key}=${value}`);
+    fs.writeFileSync(envPath, merged.join("\n") + "\n");
     console.log(`ABI disalin ke frontend/src/contracts/, alamat ditulis ke frontend/${envFile}`);
   }
 

@@ -9,11 +9,11 @@ const path = require("path");
 const hre = require("hardhat");
 
 const Role = { Producer: 2, Processor: 3, Distributor: 4, Retailer: 5 };
-// CID contoh (bukan berkas sungguhan). Format "<cid>/<nama-berkas>" sama dengan hasil unggahan
-// yang dibungkus folder, sehingga nama berkas ikut tercatat.
+// CID contoh (bukan berkas sungguhan). Formatnya sama dengan hasil unggah frontend:
+// "<cid>?filename=<nama-berkas>", sehingga nama berkas ikut tercatat.
 const SAMPLE_CIDS = [
-  "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/foto-panen.jpg",
-  "bafybeibkf7r4x2kvkxpzq7mfhs3nhjpkumpo7jxzm2wq3ynhehbxlttpqy/sertifikat.pdf",
+  "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi?filename=foto-panen.jpg",
+  "bafybeibkf7r4x2kvkxpzq7mfhs3nhjpkumpo7jxzm2wq3ynhehbxlttpqy?filename=sertifikat.pdf",
 ];
 
 async function main() {

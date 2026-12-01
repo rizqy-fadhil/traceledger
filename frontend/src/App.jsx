@@ -17,6 +17,9 @@ import OwnedBatches from "./pages/app/OwnedBatches.jsx";
 import History from "./pages/app/History.jsx";
 import Actors from "./pages/app/admin/Actors.jsx";
 import Deadline from "./pages/app/admin/Deadline.jsx";
+import Batches from "./pages/app/producer/Batches.jsx";
+import BatchDetail from "./pages/app/producer/BatchDetail.jsx";
+import RegisterBatch from "./pages/app/producer/RegisterBatch.jsx";
 
 export default function App() {
   return (
@@ -42,6 +45,9 @@ export default function App() {
         <Route path="riwayat" element={<History />} />
         <Route path="pelaku" element={<Actors />} />
         <Route path="batas-waktu" element={<Deadline />} />
+        <Route path="batch" element={<Batches />} />
+        <Route path="batch/daftar" element={<RegisterBatch />} />
+        <Route path="batch/:batchId" element={<BatchDetail />} />
         {roleRoutes.map((r) => (
           <Route key={r.path} path={r.path} element={<Placeholder />} />
         ))}

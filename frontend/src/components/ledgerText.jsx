@@ -61,3 +61,25 @@ export function historyStatusKey(event) {
   if (event.kind === "cancelled") return "cancelled";
   return event.late ? "late" : "accepted";
 }
+
+/**
+ * Status batch dari sudut pandang produsen yang mendaftarkannya (E6).
+ * `activity` dipakai untuk mengenali batch yang terakhir ditolak.
+ */
+export function producerStatus(product, actors, activity, me) {
+  const mine = product.currentOwner.toLowerCase() === me.toLowerCase();
+  if (product.status === Status.Delivered) return { key: "delivered", text: "Sampai di toko", cls: "chip-done" };
+  if (product.status === Status.Pending) {
+    const to = actors[product.pending.to];
+    if (isLate(product.pending.deadline)) return { key: "late", text: "Lewat batas", cls: "chip-red" };
+    return { key: "waiting", text: `Menunggu ${roleLabel(to?.role)}`, cls: "chip-wait" };
+  }
+  if (mine) {
+    const last = activity?.find((e) => e.productId === product.id);
+    if (last?.kind === "rejected" && last.direction === "out") {
+      return { key: "rejected", text: `Ditolak ${roleLabel(actors[last.to]?.role)}`, cls: "chip-red" };
+    }
+    return { key: "owned", text: "Belum diajukan", cls: "" };
+  }
+  return { key: "moving", text: `Di ${roleLabel(actors[product.currentOwner]?.role)}`, cls: "chip-muted" };
+}
