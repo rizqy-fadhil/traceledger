@@ -1084,3 +1084,35 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* Halaman Pelaku: sisakan ruang untuk tujuh kolom termasuk tindakan. */
+.actors-table-scroll {
+  overflow-x: auto;
+}
+.actors-table-scroll .table {
+  min-width: 680px;
+}
+.actors-table-scroll td:first-child {
+  overflow-wrap: anywhere;
+}
+.actors-table-scroll .btn {
+  white-space: nowrap;
+}
+
+/* Sidebar 248 + padding 72 + jarak 24 + form 340 + tabel dan batas 682. */
+@media (max-width: 1366px) {
+  .actors-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .actors-layout .filter-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .actors-layout .radio-grid {
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  }
+  .app:has(.actors-layout) .topbar-badges {
+    flex-wrap: wrap;
+  }
+}
