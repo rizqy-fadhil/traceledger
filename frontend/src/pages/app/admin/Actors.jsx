@@ -89,7 +89,7 @@ export default function Actors() {
         <p className="small muted">Diurutkan dari skor terendah, supaya pelaku yang perlu diperiksa muncul lebih dulu.</p>
       </div>
 
-      <div className="grid-main-side">
+      <div className="grid-main-side actors-layout">
         <section className="panel">
           <div className="panel-head">
             <h2 className="h2">Pelaku terdaftar</h2>
@@ -140,57 +140,59 @@ export default function Actors() {
               </p>
             </div>
           ) : (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Pelaku</th>
-                  <th>Peran</th>
-                  <th className="num">Skor</th>
-                  <th className="num">Diterima</th>
-                  <th className="num">Ditolak</th>
-                  <th className="num">Terlambat</th>
-                  <th aria-label="Tindakan" />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((a) => {
-                  const mine = busy?.address === a.address;
-                  return (
-                    <tr key={a.address}>
-                      <td>
-                        {a.name}
-                        <div className="mono muted">{shortAddress(a.address)}</div>
-                      </td>
-                      <td>{roleLabel(a.role)}</td>
-                      <td className="num">{a.hasHistory ? a.score : "-"}</td>
-                      <td className="num">{a.accepted}</td>
-                      <td className={`num ${a.rejected > 0 ? "red" : ""}`}>{a.rejected}</td>
-                      <td className={`num ${a.late > 0 ? "red" : ""}`}>{a.late}</td>
-                      <td style={{ textAlign: "right" }}>
-                        {!a.isActive ? (
-                          <span className="chip chip-muted">Dicabut</span>
-                        ) : mine ? (
-                          <span className="btn btn-busy" aria-disabled="true">
-                            {busy.phase === "signing" ? "Menunggu dompet" : "Menunggu blok"}
-                          </span>
-                        ) : (
-                          <button className="btn btn-danger" disabled={Boolean(busy)} onClick={() => setRevoking(a)}>
-                            Cabut peran
-                          </button>
-                        )}
+            <div className="actors-table-scroll" role="region" aria-label="Pelaku terdaftar" tabIndex={0}>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Pelaku</th>
+                    <th>Peran</th>
+                    <th className="num">Skor</th>
+                    <th className="num">Diterima</th>
+                    <th className="num">Ditolak</th>
+                    <th className="num">Terlambat</th>
+                    <th aria-label="Tindakan" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((a) => {
+                    const mine = busy?.address === a.address;
+                    return (
+                      <tr key={a.address}>
+                        <td>
+                          {a.name}
+                          <div className="mono muted">{shortAddress(a.address)}</div>
+                        </td>
+                        <td>{roleLabel(a.role)}</td>
+                        <td className="num">{a.hasHistory ? a.score : "-"}</td>
+                        <td className="num">{a.accepted}</td>
+                        <td className={`num ${a.rejected > 0 ? "red" : ""}`}>{a.rejected}</td>
+                        <td className={`num ${a.late > 0 ? "red" : ""}`}>{a.late}</td>
+                        <td style={{ textAlign: "right" }}>
+                          {!a.isActive ? (
+                            <span className="chip chip-muted">Dicabut</span>
+                          ) : mine ? (
+                            <span className="btn btn-busy" aria-disabled="true">
+                              {busy.phase === "signing" ? "Menunggu dompet" : "Menunggu blok"}
+                            </span>
+                          ) : (
+                            <button className="btn btn-danger" disabled={Boolean(busy)} onClick={() => setRevoking(a)}>
+                              Cabut peran
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {rows.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="muted">
+                        Tidak ada pelaku yang cocok dengan pencarian.
                       </td>
                     </tr>
-                  );
-                })}
-                {rows.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="muted">
-                      Tidak ada pelaku yang cocok dengan pencarian.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
           <div className="panel-foot" style={{ display: "block" }}>
             Toko tidak mengajukan serah terima, sehingga belum memiliki skor. Rumus skor belum mencegah dua pelaku yang
